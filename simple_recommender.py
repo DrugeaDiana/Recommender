@@ -9,9 +9,6 @@ def weighted_rating(x):
     # Using the IMDB formula
     return (v / (v+m) * R) + (m/(m+v) * C)
 
-# quick check to see if it's there
-#print(metadata.head(3))
-
 # Mean of vote average collumn
 C = metadata['vote_average'].mean()
 print(C)

@@ -14,16 +14,14 @@ metadata = metadata.drop([19730, 29503, 35587])
 # First going to sort movies into 2 databases: one where the users gave them a bad rating, and one where the users gave them good rating
 good_ratings = ratings.copy().loc[ratings["rating"] > 2.5]
 bad_ratings = ratings.copy().loc[ratings["rating"] <= 2.5]
-print(good_ratings.head(3))
-print(bad_ratings.head(3))
 
 # Group the ratings by userId
 good_ratings['movieId'] = good_ratings['movieId'].astype('str')
 good_ratings = good_ratings.groupby(['userId'])['movieId'].apply(', '.join).reset_index()
 bad_ratings['movieId'] = bad_ratings['movieId'].astype('str')
 bad_ratings = bad_ratings.groupby(['userId'])['movieId'].apply(', '.join).reset_index()
-print(good_ratings.head(3))
 
+# Create Count Vectorizer for movieIds
 count = CountVectorizer(stop_words='english')
 count_matrix = count.fit_transform(good_ratings['movieId'])
 
@@ -46,9 +44,6 @@ def get_similar_user(user_id):
     # Return top 10 most similar movies
     return user_indices
 
-similar = (get_similar_user(user_id=1))
-print(similar)
-
 def get_movies_unseen(user_id, similar_users):
     movies_seen = good_ratings['movieId'].iloc[user_id]
     movies_seen = set(map(int, movies_seen.split(",")))
@@ -66,5 +61,8 @@ def get_movies_unseen(user_id, similar_users):
     recommendations = list(set(recommendations))
     return recommendations[1:11]
 
-recommended_for_user = (get_movies_unseen(user_id=1, similar_users=similar))
-print(metadata['title'].iloc[recommended_for_user])
+user_id = input('What is your user_id?: ')
+
+similar = (get_similar_user(user_id))
+recommended_for_user = (get_movies_unseen(user_id, similar))
+print("Based on your likes, we recommend: " + metadata['title'].iloc[recommended_for_user])

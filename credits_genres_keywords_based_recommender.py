@@ -110,5 +110,7 @@ def get_recommendations(title):
     # Return top 10 most similar movies
     return metadata['title'].iloc[movie_indices]
 
-print(get_recommendations('The Dark Knight Rises'))
-print(get_recommendations('The Godfather'))
+# Program simple interface:
+movie = input('Write a movie title you want to get a recommendation on: ')
+print("The movies we recommend are: ")
+print(get_recommendations(movie))

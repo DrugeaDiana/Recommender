@@ -1,36 +1,9 @@
 import pandas as pd
 # import vectorizer
 from sklearn.feature_extraction.text import TfidfVectorizer
-
-# Importing database
-metadata = pd.read_csv('../movies_metadata.csv', low_memory=False)
-
-#print(metadata['overview'].head())
-
-# Creating a Term Frequency-Inverse Document Frequency vector for each entry, where each column = a word, each row = movie
-
-# Define a TF-ID object, remove english stop words
-tfidf = TfidfVectorizer(stop_words='english')
-
-# Replace NaN with empty strings
-metadata['overview'] = metadata['overview'].fillna('')
-
-# The required TF-ID matrix
-tfidf_matrix = tfidf.fit_transform(metadata["overview"])
-
-#print(tfidf_matrix.shape)
-
-
-# for the next part, calculating the cosine similarities to calculate a numeric quantity that denotes the similarity between two movies
-# each movie will be a 1x45466 column vector where each column will be a similarity score with each movie
-# BECAUSE of memory size constraints, we will calculate for each movie whenever we make the recommendation, instead of computing for every movie once
-
 from sklearn.metrics.pairwise import linear_kernel
 
-# Construct a reverse map of indices and movie titles
-indices = pd.Series(metadata.index, index=metadata['title']).drop_duplicates()
-print(indices[:10])
-
+# Function to get recommendation based on a title
 def get_recommendations(title):
     # Get the movie index
     idx = indices[title]
@@ -53,5 +26,31 @@ def get_recommendations(title):
     # Return top 10 most similar movies
     return metadata['title'].iloc[movie_indices]
 
+
+# Working on the databse:
+
+# Importing database
+metadata = pd.read_csv('../movies_metadata.csv', low_memory=False)
+
+# Creating a Term Frequency-Inverse Document Frequency vector for each entry, where each column = a word, each row = movie
+
+# Define a TF-ID object, remove english stop words
+tfidf = TfidfVectorizer(stop_words='english')
+
+# Replace NaN with empty strings
+metadata['overview'] = metadata['overview'].fillna('')
+
+# The required TF-ID matrix
+tfidf_matrix = tfidf.fit_transform(metadata["overview"])
+
+# for the next part, calculating the cosine similarities to calculate a numeric quantity that denotes the similarity between two movies
+# each movie will be a 1x45466 column vector where each column will be a similarity score with each movie
+# BECAUSE of memory size constraints, we will calculate for each movie whenever we make the recommendation, instead of computing for every movie once
+
+# Construct a reverse map of indices and movie titles
+indices = pd.Series(metadata.index, index=metadata['title']).drop_duplicates()
+
+# Program simple interface:
 movie = input('Write a movie title you want to get a recommendation on: ')
-print("The movies we recommend are:" + get_recommendations(movie))
+print("The movies we recommend are: ")
+print(get_recommendations(movie))
